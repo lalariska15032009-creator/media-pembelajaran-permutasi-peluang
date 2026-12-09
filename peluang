@@ -1,0 +1,1683 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modul Interaktif Matematika SMA: Peluang & Kombinasi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon Edukatif -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- KaTeX untuk Render Rumus Matematika -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMath()"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        },
+                        cream: '#fafaf8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi ringan untuk scrollbar dan transisi */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.5rem 0;
+        }
+        /* Custom print styling agar lembar refleksi rapi saat dicetak */
+        @media print {
+            nav, .no-print, #mobile-nav { display: none !important; }
+            .tab-content { display: none !important; }
+            #tab-refleksi { display: block !important; }
+            body { background: white; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- Header / Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Judul -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-dice text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-brand-600 block">Matematika SMA</span>
+                        <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">Peluang & Kombinasi</h1>
+                    </div>
+                </div>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden md:flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+                        <i class="fa-solid fa-house mr-1.5"></i>Beranda
+                    </button>
+                    <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>Materi & Simulasi
+                    </button>
+                    <button onclick="switchTab('contoh')" id="nav-contoh" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+                        <i class="fa-solid fa-lightbulb mr-1.5"></i>Contoh Soal
+                    </button>
+                    <button onclick="switchTab('latihan')" id="nav-latihan" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-to-square"></i>Latihan (15 Soal)
+                        <span id="badge-quiz-status" class="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full font-bold">0/15</span>
+                    </button>
+                    <button onclick="switchTab('refleksi')" id="nav-refleksi" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-all">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>Refleksi Akhir
+                    </button>
+                </nav>
+
+                <!-- Tombol Menu Mobile -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Buka Menu">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dropdown Navigasi Mobile -->
+        <div id="mobile-nav" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="switchTab('beranda'); toggleMobileMenu()" id="mnav-beranda" class="mnav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700">
+                <i class="fa-solid fa-house w-6"></i> Beranda & Tujuan
+            </button>
+            <button onclick="switchTab('materi'); toggleMobileMenu()" id="mnav-materi" class="mnav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-book-open w-6"></i> Materi Lengkap & Simulasi
+            </button>
+            <button onclick="switchTab('contoh'); toggleMobileMenu()" id="mnav-contoh" class="mnav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-lightbulb w-6"></i> Contoh Soal & Pembahasan
+            </button>
+            <button onclick="switchTab('latihan'); toggleMobileMenu()" id="mnav-latihan" class="mnav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 flex justify-between items-center">
+                <span><i class="fa-solid fa-pen-to-square w-6"></i> Latihan Soal Interaktif</span>
+                <span id="mbadge-quiz-status" class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-bold">0/15</span>
+            </button>
+            <button onclick="switchTab('refleksi'); toggleMobileMenu()" id="mnav-refleksi" class="mnav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i class="fa-solid fa-clipboard-check w-6"></i> Refleksi Akhir
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: BERANDA & TUJUAN PEMBELAJARAN                      -->
+        <!-- ========================================================= -->
+        <section id="tab-beranda" class="tab-content active space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-indigo-900 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-indigo-100 text-xs sm:text-sm font-medium border border-white/20">
+                        <i class="fa-solid fa-graduation-cap text-amber-300"></i>
+                        <span>Modul Pembelajaran Digital Interaktif • Fase E / F</span>
+                    </div>
+                    <h2 class="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                        Menguasai Konsep <span class="text-amber-300">Kombinasi</span> & <span class="text-emerald-300">Peluang</span> Kejadian
+                    </h2>
+                    <p class="text-indigo-100 text-sm sm:text-base lg:text-lg leading-relaxed">
+                        Pelajari cara menghitung banyak susunan atau pilihan secara sistematis, membedakan kapan urutan berpengaruh atau tidak, serta menentukan peluang suatu kejadian dalam kehidupan sehari-hari melalui simulasi visual dan latihan terstruktur.
+                    </p>
+                    <div class="pt-3 flex flex-wrap gap-3">
+                        <button onclick="switchTab('materi')" class="px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm sm:text-base shadow-lg shadow-emerald-950/30 transition-all flex items-center gap-2">
+                            <span>Mulai Belajar Materi</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="switchTab('latihan')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm sm:text-base border border-white/25 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Langsung ke 15 Latihan Soal</span>
+                        </button>
+                    </div>
+                </div>
+                <!-- Dekorasi Latar -->
+                <div class="hidden lg:block absolute right-8 top-1/2 -translate-y-1/2 opacity-15 pointer-events-none">
+                    <i class="fa-solid fa-chart-pie text-[220px]"></i>
+                </div>
+            </div>
+
+            <!-- Tujuan Pembelajaran -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                        <i class="fa-solid fa-bullseye text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-900">Tujuan Pembelajaran</h3>
+                        <p class="text-sm text-slate-500">Setelah mempelajari modul ini, peserta didik diharapkan mampu:</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="p-5 rounded-2xl bg-brand-50/70 border border-brand-100 space-y-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center text-sm">1</div>
+                        <h4 class="font-display font-bold text-slate-900 text-base">Menentukan Nilai Kombinasi</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Memahami konsep pemilihan objek tanpa memperhatikan urutan dan menghitung nilai kombinasi $C(n, r)$ secara tepat untuk menyelesaikan masalah kontekstual.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-amber-500 text-white font-bold flex items-center justify-center text-sm">2</div>
+                        <h4 class="font-display font-bold text-slate-900 text-base">Membedakan Penggunaannya</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Menganalisis dan membedakan kapan harus menggunakan kaidah pencacahan, permutasi (urutan penting), atau kombinasi (urutan tidak penting) dalam soal cerita.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200/70 space-y-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">3</div>
+                        <h4 class="font-display font-bold text-slate-900 text-base">Menentukan Peluang Kejadian</h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Menentukan ruang sampel, nilai peluang kejadian tunggal, komplemen, frekuensi harapan, peluang majemuk, serta mengintegrasikan kombinasi dalam perhitungan peluang.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peta Konsep & Alur Belajar -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <h3 class="font-display text-xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-brand-600"></i>
+                    <span>Peta Konsep & Alur Belajar</span>
+                </h3>
+                <p class="text-sm text-slate-500 mb-6">Ikuti alur berikut secara berurutan untuk membangun pemahaman yang kokoh:</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div onclick="switchTab('materi')" class="cursor-pointer group p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition-all bg-cream">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-100 px-2.5 py-1 rounded-md">Langkah 1</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-brand-600"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-900 mb-1">Materi & Simulasi</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Kaidah pencacahan, Permutasi vs Kombinasi, Peluang Kejadian, Kalkulator $P$ & $C$, serta Simulator Dadu/Bola.</p>
+                    </div>
+
+                    <div onclick="switchTab('contoh')" class="cursor-pointer group p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition-all bg-cream">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md">Langkah 2</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-amber-600"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-900 mb-1">6 Contoh Soal</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Studi kasus bertahap lengkap dengan analisis strategi penyelesaian dan pembahasan langkah demi langkah.</p>
+                    </div>
+
+                    <div onclick="switchTab('latihan')" class="cursor-pointer group p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition-all bg-cream">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-md">Langkah 3</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-emerald-600"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-900 mb-1">Latihan 15 Soal</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Uji kemampuan dengan 15 soal pilihan ganda interaktif, skor otomatis, dan kunci pembahasan lengkap.</p>
+                    </div>
+
+                    <div onclick="switchTab('refleksi')" class="cursor-pointer group p-5 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-md transition-all bg-cream">
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-bold uppercase tracking-wider text-purple-700 bg-purple-100 px-2.5 py-1 rounded-md">Langkah 4</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-purple-600"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-900 mb-1">Refleksi Akhir</h4>
+                        <p class="text-xs text-slate-600 leading-relaxed">Evaluasi pemahaman diri, tulis kesimpulan pribadimu, dan cetak atau salin laporan hasil belajarmu.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: MATERI LENGKAP & SIMULASI INTERAKTIF               -->
+        <!-- ========================================================= -->
+        <section id="tab-materi" class="tab-content space-y-8">
+            <!-- Header Bagian Materi -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Bab 1 • Konsep Dasar & Aplikasi</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Materi Lengkap: Kombinasi & Peluang</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Gunakan navigasi sub-topik di bawah ini untuk melompat cepat ke bagian materi atau simulasi yang ingin kamu pelajari.
+                </p>
+                <!-- Sub-navigasi cepat -->
+                <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+                    <a href="#sub-pencacahan" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-semibold transition">1. Kaidah Pencacahan</a>
+                    <a href="#sub-permutasi-kombinasi" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-semibold transition">2. Permutasi vs Kombinasi</a>
+                    <a href="#sim-kalkulator" class="px-3.5 py-1.5 rounded-full bg-brand-600 text-white text-xs font-semibold shadow-sm hover:bg-brand-700 transition"><i class="fa-solid fa-calculator mr-1"></i>Kalkulator P & C</a>
+                    <a href="#sub-peluang" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-semibold transition">3. Konsep Peluang</a>
+                    <a href="#sub-majemuk" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-semibold transition">4. Peluang Majemuk & Kombinasi</a>
+                    <a href="#sim-eksperimen" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold shadow-sm hover:bg-emerald-700 transition"><i class="fa-solid fa-flask mr-1"></i>Simulator Peluang</a>
+                </div>
+            </div>
+
+            <!-- Bagian 1: Kaidah Pencacahan & Faktorial -->
+            <article id="sub-pencacahan" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center">1</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Pengantar Kaidah Pencacahan & Faktorial</h3>
+                </div>
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Sebelum menghitung peluang suatu kejadian, kita harus mampu menghitung <strong>banyaknya seluruh kemungkinan</strong> yang dapat terjadi. Teknik menghitung banyak cara ini disebut <em>Kaidah Pencacahan</em>.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-2xl bg-cream border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle text-brand-600"></i> Aturan Penjumlahan ("ATAU")
+                        </h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Digunakan untuk kejadian yang <strong>saling lepas</strong> (tidak dilakukan bersamaan, hanya memilih salah satu). Jika kejadian pertama ada $k_1$ cara dan kejadian kedua ada $k_2$ cara, total cara adalah:
+                        </p>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center font-semibold text-brand-900">
+                            $$\text{Total Cara} = k_1 + k_2 + \dots + k_n$$
+                        </div>
+                        <p class="text-xs text-slate-500 italic">Contoh: Memilih 1 kendaraan dari 3 mobil atau 2 motor $\rightarrow 3 + 2 = 5$ pilihan.</p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-cream border border-slate-200 space-y-2">
+                        <h4 class="font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-xmark-circle text-emerald-600"></i> Aturan Perkalian ("DAN")
+                        </h4>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Digunakan untuk beberapa tahap kejadian yang dilakukan <strong>secara berurutan atau bersamaan</strong>. Jika tahap 1 ada $k_1$ cara dan tahap 2 ada $k_2$ cara, total cara adalah:
+                        </p>
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 text-center font-semibold text-emerald-900">
+                            $$\text{Total Cara} = k_1 \times k_2 \times \dots \times k_n$$
+                        </div>
+                        <p class="text-xs text-slate-500 italic">Contoh: Memakai 1 dari 3 baju dan 1 dari 2 celana $\rightarrow 3 \times 2 = 6$ pasangan.</p>
+                    </div>
+                </div>
+
+                <!-- Notasi Faktorial -->
+                <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+                    <h4 class="font-bold text-indigo-950 mb-1">Notasi Faktorial ($n!$)</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Untuk setiap bilangan asli $n$, hasil perkalian bilangan asli dari $n$ turun sampai $1$ disebut $n$ faktorial:
+                    </p>
+                    <div class="my-2 text-center">
+                        $$n! = n \times (n-1) \times (n-2) \times \dots \times 3 \times 2 \times 1$$
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        <strong>Kesepakatan khusus:</strong> $0! = 1$ dan $1! = 1$. Contoh: $5! = 5 \times 4 \times 3 \times 2 \times 1 = 120$.
+                    </p>
+                </div>
+            </article>
+
+            <!-- Bagian 2: Permutasi vs Kombinasi -->
+            <article id="sub-permutasi-kombinasi" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center">2</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Permutasi vs. Kombinasi: Bagaimana Membedakannya?</h3>
+                </div>
+
+                <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                    Kunci utama membedakan <strong>Permutasi</strong> dan <strong>Kombinasi</strong> terletak pada satu pertanyaan sederhana: <span class="bg-amber-100 text-amber-900 font-semibold px-2 py-0.5 rounded">"Apakah urutan penempatan/pemilihan objek berpengaruh pada hasil?"</span>
+                </p>
+
+                <!-- Tabel Perbandingan -->
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-900 text-white">
+                                <th class="p-4 font-display font-bold w-1/4">Aspek Pembeda</th>
+                                <th class="p-4 font-display font-bold w-[37.5%] bg-amber-600/90">PERMUTASI $P(n, r)$</th>
+                                <th class="p-4 font-display font-bold w-[37.5%] bg-brand-700">KOMBINASI $C(n, r)$</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 bg-white">
+                            <tr>
+                                <td class="p-4 font-semibold text-slate-800 bg-slate-50">Peran Urutan</td>
+                                <td class="p-4 text-slate-700"><strong class="text-amber-700">URUTAN DIPERHATIKAN.</strong><br>Susunan $(A, B)$ dianggap <em>berbeda</em> dengan $(B, A)$.</td>
+                                <td class="p-4 text-slate-700"><strong class="text-brand-700">URUTAN TIDAK DIPERHATIKAN.</strong><br>Kelompok $\{A, B\}$ dianggap <em>sama</em> dengan $\{B, A\}$.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-slate-800 bg-slate-50">Rumus Matematis</td>
+                                <td class="p-4">$$P(n, r) = {}_nP_r = \frac{n!}{(n - r)!}$$</td>
+                                <td class="p-4">$$C(n, r) = {}_nC_r = \binom{n}{r} = \frac{n!}{r!(n - r)!}$$</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-slate-800 bg-slate-50">Kata Kunci Soal</td>
+                                <td class="p-4 text-slate-700">Susunan, jabatan berbeda (ketua-sekretaris-bendahara), juara 1-2-3, bilangan/kode PIN, duduk berjajar.</td>
+                                <td class="p-4 text-slate-700">Memilih tim/panitia/delegasi tanpa jabatan, mengambil bola/kartu <strong>sekaligus</strong>, berjabat tangan, membuat garis/segitiga.</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-semibold text-slate-800 bg-slate-50">Ilustrasi Nyata</td>
+                                <td class="p-4 text-slate-600 text-xs sm:text-sm">Memilih 2 orang dari {Andi, Budi, Cici} untuk jadi <strong>Ketua & Wakil</strong>:<br>Andi (Ketua) & Budi (Wakil) $\neq$ Budi (Ketua) & Andi (Wakil). Ada <strong>6 cara</strong>.</td>
+                                <td class="p-4 text-slate-600 text-xs sm:text-sm">Memilih 2 orang dari {Andi, Budi, Cici} untuk menjadi <strong>Tim Piket</strong>:<br>{Andi, Budi} = {Budi, Andi}. Hanya ada <strong>3 cara</strong>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Catatan Sifat Kombinasi -->
+                <div class="p-5 rounded-2xl bg-brand-50 border border-brand-200 space-y-2">
+                    <h4 class="font-bold text-brand-900 text-sm sm:text-base flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-brand-600"></i> Sifat Penting Kombinasi yang Mempercepat Hitungan:
+                    </h4>
+                    <ul class="list-disc list-inside text-sm text-slate-700 space-y-1">
+                        <li>$C(n, 0) = 1$ dan $C(n, n) = 1$</li>
+                        <li>$C(n, 1) = n$ dan $C(n, n-1) = n$</li>
+                        <li><strong>Sifat Simetri:</strong> $C(n, r) = C(n, n - r)$. Misalnya, menghitung $C(10, 8)$ sama nilainya dengan menghitung $C(10, 2) = \frac{10 \times 9}{2 \times 1} = 45$.</li>
+                    </ul>
+                </div>
+            </article>
+
+            <!-- SIMULASI 1: KALKULATOR INTERAKTIF PERMUTASI VS KOMBINASI -->
+            <div id="sim-kalkulator" class="rounded-3xl bg-gradient-to-br from-slate-900 to-brand-950 text-white p-6 sm:p-8 shadow-xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-white/15">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300"><i class="fa-solid fa-microchip mr-1"></i> Eksplorasi Interaktif 1</span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold mt-0.5">Kalkulator & Pembanding Permutasi vs. Kombinasi</h3>
+                    </div>
+                    <span class="text-xs text-indigo-200 bg-white/10 px-3 py-1.5 rounded-lg self-start">Syarat: $0 \le r \le n \le 15$</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+                    <!-- Panel Input -->
+                    <div class="lg:col-span-5 bg-white/10 backdrop-blur-sm p-5 rounded-2xl border border-white/15 space-y-4">
+                        <div>
+                            <label for="input-n" class="block text-sm font-medium text-indigo-100 mb-1">Total Objek Tersedia ($n$):</label>
+                            <div class="flex items-center gap-3">
+                                <input type="range" id="range-n" min="1" max="15" value="5" oninput="syncCalcInput('n', this.value)" class="w-full accent-amber-400 cursor-pointer">
+                                <input type="number" id="input-n" min="1" max="15" value="5" onchange="syncCalcInput('n', this.value)" class="w-16 text-center font-bold bg-slate-900 border border-white/25 rounded-lg py-1.5 text-white">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-r" class="block text-sm font-medium text-indigo-100 mb-1">Objek yang Dipilih/Disusun ($r$):</label>
+                            <div class="flex items-center gap-3">
+                                <input type="range" id="range-r" min="0" max="5" value="3" oninput="syncCalcInput('r', this.value)" class="w-full accent-emerald-400 cursor-pointer">
+                                <input type="number" id="input-r" min="0" max="15" value="3" onchange="syncCalcInput('r', this.value)" class="w-16 text-center font-bold bg-slate-900 border border-white/25 rounded-lg py-1.5 text-white">
+                            </div>
+                        </div>
+
+                        <div id="calc-warning" class="hidden text-xs bg-rose-500/20 border border-rose-400 text-rose-200 p-2.5 rounded-xl">
+                            Nilai $r$ tidak boleh lebih besar dari $n$. Nilai $r$ telah disesuaikan otomatis.
+                        </div>
+
+                        <div class="pt-2 text-xs text-indigo-200 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-amber-300 mr-1"></i>
+                            Perhatikan bahwa nilai <strong>Permutasi selalu $r!$ kali lebih besar</strong> daripada Kombinasi karena setiap kelompok berisi $r$ objek dapat disusun ulang sebanyak $r!$ cara.
+                        </div>
+                    </div>
+
+                    <!-- Panel Output Perbandingan -->
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Hasil Permutasi -->
+                        <div class="bg-amber-500/15 border border-amber-400/30 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Permutasi (Urutan Penting)</span>
+                                    <i class="fa-solid fa-arrow-down-1-9 text-amber-300"></i>
+                                </div>
+                                <div id="calc-perm-formula" class="text-xs font-mono text-amber-100/80 mt-3 bg-black/25 p-2.5 rounded-lg overflow-x-auto">
+                                    P(5, 3) = 5! / (5 - 3)!
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-amber-400/20">
+                                <span class="text-xs text-amber-200 block">Hasil Perhitungan:</span>
+                                <span id="calc-perm-result" class="font-display text-3xl font-extrabold text-amber-300">60</span>
+                                <span class="text-xs text-amber-100 ml-1">susunan</span>
+                            </div>
+                        </div>
+
+                        <!-- Hasil Kombinasi -->
+                        <div class="bg-emerald-500/15 border border-emerald-400/30 rounded-2xl p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Kombinasi (Urutan Bebas)</span>
+                                    <i class="fa-solid fa-object-group text-emerald-300"></i>
+                                </div>
+                                <div id="calc-comb-formula" class="text-xs font-mono text-emerald-100/80 mt-3 bg-black/25 p-2.5 rounded-lg overflow-x-auto">
+                                    C(5, 3) = 5! / (3! × 2!)
+                                </div>
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-emerald-400/20">
+                                <span class="text-xs text-emerald-200 block">Hasil Perhitungan:</span>
+                                <span id="calc-comb-result" class="font-display text-3xl font-extrabold text-emerald-300">10</span>
+                                <span class="text-xs text-emerald-100 ml-1">pilihan</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Konsep Dasar Peluang -->
+            <article id="sub-peluang" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center">3</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Konsep Peluang Suatu Kejadian</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">Ruang Sampel ($S$)</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Himpunan dari semua hasil yang mungkin terjadi pada suatu percobaan. Banyak anggotanya ditulis $n(S)$.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <h4 class="font-bold text-slate-900 text-sm mb-1">Titik Sampel & Kejadian ($A$)</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Titik sampel adalah tiap anggota ruang sampel. Kejadian $A$ adalah himpunan bagian dari $S$ dengan banyak anggota $n(A)$.</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-brand-50 border border-brand-200">
+                        <h4 class="font-bold text-brand-900 text-sm mb-1">Rumus Peluang Teoritis</h4>
+                        <div class="text-brand-950 font-semibold">
+                            $$P(A) = \frac{n(A)}{n(S)}$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kisaran Nilai, Komplemen, Frekuensi Harapan -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-cream space-y-2">
+                        <h4 class="font-bold text-slate-900 text-base">Kisaran Nilai Peluang</h4>
+                        <div class="bg-white py-2 px-3 rounded-xl border border-slate-200 text-center font-bold text-slate-800">
+                            $$0 \le P(A) \le 1$$
+                        </div>
+                        <ul class="text-xs sm:text-sm text-slate-600 space-y-1">
+                            <li>• $P(A) = 0$: Kejadian mustahil terjadi (misal: muncul mata dadu 7 pada dadu bersisi 6).</li>
+                            <li>• $P(A) = 1$: Kejadian pasti terjadi (misal: matahari terbit dari timur).</li>
+                        </ul>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-cream space-y-2">
+                        <h4 class="font-bold text-slate-900 text-base">Komplemen Kejadian ($A^c$)</h4>
+                        <div class="bg-white py-2 px-3 rounded-xl border border-slate-200 text-center font-bold text-brand-700">
+                            $$P(A^c) = 1 - P(A)$$
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            $A^c$ (atau $A'$) menyatakan kejadian <strong>bukan $A$</strong>. Sangat berguna untuk menghitung peluang kejadian <em>"paling sedikit satu"</em> dengan cara menghitung komplemennya (<em>"tidak ada sama sekali"</em>).
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 bg-cream space-y-2">
+                        <h4 class="font-bold text-slate-900 text-base">Frekuensi Harapan ($F_h$)</h4>
+                        <div class="bg-white py-2 px-3 rounded-xl border border-slate-200 text-center font-bold text-emerald-700">
+                            $$F_h(A) = N \times P(A)$$
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Banyaknya kejadian $A$ yang diharapkan muncul apabila percobaan dilakukan sebanyak $N$ kali. Contoh: melempar koin 100 kali, $F_h(\text{Gambar}) = 100 \times \frac{1}{2} = 50$ kali.
+                        </p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Bagian 4: Peluang Kejadian Majemuk & Aplikasi Kombinasi -->
+            <article id="sub-majemuk" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center">4</span>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Peluang Kejadian Majemuk & Aplikasi Kombinasi</h3>
+                </div>
+
+                <!-- Grid 4 Jenis Peluang Majemuk -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-5 rounded-2xl border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">Gabungan ("ATAU")</span>
+                        <h4 class="font-bold text-slate-900">1. Kejadian Tidak Saling Lepas</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Dua kejadian $A$ dan $B$ dapat terjadi bersamaan ($A \cap B \neq \emptyset$):</p>
+                        <div class="bg-slate-50 p-2.5 rounded-xl text-center">
+                            $$P(A \cup B) = P(A) + P(B) - P(A \cap B)$$
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Gabungan ("ATAU")</span>
+                        <h4 class="font-bold text-slate-900">2. Kejadian Saling Lepas</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Dua kejadian $A$ dan $B$ tidak mungkin terjadi bersamaan ($A \cap B = \emptyset$):</p>
+                        <div class="bg-slate-50 p-2.5 rounded-xl text-center">
+                            $$P(A \cup B) = P(A) + P(B)$$
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Irisan ("DAN")</span>
+                        <h4 class="font-bold text-slate-900">3. Kejadian Saling Bebas</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Munculnya kejadian $A$ tidak memengaruhi peluang kejadian $B$ (misal: pelemparan dua benda terpisah atau pengambilan dengan pengembalian):</p>
+                        <div class="bg-slate-50 p-2.5 rounded-xl text-center">
+                            $$P(A \cap B) = P(A) \times P(B)$$
+                        </div>
+                    </div>
+
+                    <div class="p-5 rounded-2xl border border-slate-200 space-y-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Irisan ("DAN")</span>
+                        <h4 class="font-bold text-slate-900">4. Kejadian Bersyarat</h4>
+                        <p class="text-xs sm:text-sm text-slate-600">Peluang kejadian $B$ setelah kejadian $A$ terjadi lebih dulu (misal: pengambilan bola berturut-turut <strong>tanpa pengembalian</strong>):</p>
+                        <div class="bg-slate-50 p-2.5 rounded-xl text-center">
+                            $$P(A \cap B) = P(A) \times P(B \mid A)$$
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strategi Kombinasi dalam Peluang -->
+                <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-brand-50 to-indigo-50 border border-brand-200 space-y-3">
+                    <h4 class="font-display font-bold text-brand-950 text-base sm:text-lg flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-brand-600"></i>
+                        <span>Menghitung Peluang dengan Kombinasi (Pengambilan Sekaligus)</span>
+                    </h4>
+                    <p class="text-sm text-slate-700 leading-relaxed">
+                        Ketika soal meminta mengambil $r$ objek <strong>sekaligus</strong> dari total $n$ objek (misalnya mengambil 3 bola sekaligus dari kotak, atau memilih 4 anggota tim dari beberapa kandidat), maka:
+                    </p>
+                    <div class="bg-white p-4 rounded-xl border border-brand-200 text-center">
+                        $$P(A) = \frac{n(A)}{n(S)} = \frac{\text{Hasil kombinasi sesuai syarat kejadian } A}{C(n_{\text{total}}, r_{\text{diambil}})}$$
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600">
+                        <strong>Contoh:</strong> Sebuah kotak berisi 5 bola merah dan 3 bola biru (total 8 bola). Diambil 2 bola sekaligus. Peluang terambil 1 merah dan 1 biru adalah:
+                        $$P(1M, 1B) = \frac{C(5, 1) \times C(3, 1)}{C(8, 2)} = \frac{5 \times 3}{28} = \frac{15}{28}$$
+                    </p>
+                </div>
+            </article>
+
+            <!-- SIMULASI 2: EKSPERIMEN PELUANG EMPIRIS VS TEORITIS -->
+            <div id="sim-eksperimen" class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 shadow-sm space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600"><i class="fa-solid fa-vial mr-1"></i> Eksplorasi Interaktif 2</span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Simulator Pengambilan Bola Acak (Peluang Empiris vs. Teoritis)</h3>
+                    </div>
+                    <button onclick="resetBallSim()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Reset Percobaan
+                    </button>
+                </div>
+
+                <p class="text-sm text-slate-600">
+                    Di dalam kantong tertutup terdapat <strong>4 Bola Merah</strong>, <strong>3 Bola Biru</strong>, dan <strong>3 Bola Kuning</strong> (Total 10 bola). Lakukan pengambilan 1 bola secara acak (dengan pengembalian) dan amati bagaimana <em>Peluang Empiris</em> mendekati <em>Peluang Teoritis</em> saat percobaan diperbanyak!
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- Visual Kantong & Tombol Aksi -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 text-center space-y-4">
+                        <div class="flex justify-center flex-wrap gap-2 p-3 bg-white rounded-xl border border-slate-200">
+                            <!-- 4 Merah -->
+                            <span class="w-7 h-7 rounded-full bg-rose-500 shadow-inner inline-block" title="Merah"></span>
+                            <span class="w-7 h-7 rounded-full bg-rose-500 shadow-inner inline-block" title="Merah"></span>
+                            <span class="w-7 h-7 rounded-full bg-rose-500 shadow-inner inline-block" title="Merah"></span>
+                            <span class="w-7 h-7 rounded-full bg-rose-500 shadow-inner inline-block" title="Merah"></span>
+                            <!-- 3 Biru -->
+                            <span class="w-7 h-7 rounded-full bg-blue-500 shadow-inner inline-block" title="Biru"></span>
+                            <span class="w-7 h-7 rounded-full bg-blue-500 shadow-inner inline-block" title="Biru"></span>
+                            <span class="w-7 h-7 rounded-full bg-blue-500 shadow-inner inline-block" title="Biru"></span>
+                            <!-- 3 Kuning -->
+                            <span class="w-7 h-7 rounded-full bg-amber-400 shadow-inner inline-block" title="Kuning"></span>
+                            <span class="w-7 h-7 rounded-full bg-amber-400 shadow-inner inline-block" title="Kuning"></span>
+                            <span class="w-7 h-7 rounded-full bg-amber-400 shadow-inner inline-block" title="Kuning"></span>
+                        </div>
+
+                        <div class="py-2">
+                            <span class="text-xs text-slate-500 block mb-1">Hasil Terakhir Diambil:</span>
+                            <div id="sim-last-ball" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm">
+                                Belum ada pengambilan
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <button onclick="drawBalls(1)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                                Ambil 1x
+                            </button>
+                            <button onclick="drawBalls(10)" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                                Simulasi 10x
+                            </button>
+                            <button onclick="drawBalls(100)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                                Simulasi 100x
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500">Total Percobaan: <strong id="sim-total-trials" class="text-slate-900">0</strong> kali</p>
+                    </div>
+
+                    <!-- Tabel Statistik Empiris vs Teoritis -->
+                    <div class="lg:col-span-7 overflow-x-auto">
+                        <table class="w-full text-sm text-left border border-slate-200 rounded-2xl overflow-hidden">
+                            <thead class="bg-slate-100 text-slate-700 text-xs uppercase">
+                                <tr>
+                                    <th class="p-3.5">Warna Bola</th>
+                                    <th class="p-3.5 text-center">Muncul</th>
+                                    <th class="p-3.5 text-center">Peluang Empiris</th>
+                                    <th class="p-3.5 text-center">Peluang Teoritis</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr>
+                                    <td class="p-3.5 font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span> Merah (4)</td>
+                                    <td id="sim-count-red" class="p-3.5 text-center font-mono">0</td>
+                                    <td id="sim-emp-red" class="p-3.5 text-center font-bold text-rose-600">0.00 (0%)</td>
+                                    <td class="p-3.5 text-center font-mono text-slate-600">4/10 = 0.40 (40%)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-blue-500"></span> Biru (3)</td>
+                                    <td id="sim-count-blue" class="p-3.5 text-center font-mono">0</td>
+                                    <td id="sim-emp-blue" class="p-3.5 text-center font-bold text-blue-600">0.00 (0%)</td>
+                                    <td class="p-3.5 text-center font-mono text-slate-600">3/10 = 0.30 (30%)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold flex items-center gap-2"><span class="w-3.5 h-3.5 rounded-full bg-amber-400"></span> Kuning (3)</td>
+                                    <td id="sim-count-yellow" class="p-3.5 text-center font-mono">0</td>
+                                    <td id="sim-emp-yellow" class="p-3.5 text-center font-bold text-amber-600">0.00 (0%)</td>
+                                    <td class="p-3.5 text-center font-mono text-slate-600">3/10 = 0.30 (30%)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigasi ke Contoh Soal -->
+            <div class="flex justify-end">
+                <button onclick="switchTab('contoh')" class="px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm sm:text-base shadow-md transition flex items-center gap-2">
+                    <span>Lanjut ke Contoh Soal & Pembahasan</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: CONTOH SOAL & PEMBAHASAN BERTAHAP                  -->
+        <!-- ========================================================= -->
+        <section id="tab-contoh" class="tab-content space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Bab 2 • Studi Kasus & Pembahasan</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Contoh Soal & Pembahasan Langkah demi Langkah</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Cobalah memahami setiap soal terlebih dahulu, lalu klik tombol <strong>"Lihat Pembahasan"</strong> untuk memeriksa strategi penyelesaian yang tepat.
+                </p>
+            </div>
+
+            <!-- Container Contoh Soal (Di-render via JS agar bersih & rapi) -->
+            <div id="examples-container" class="space-y-5"></div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="switchTab('materi')" class="px-5 py-3 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+                    <i class="fa-solid fa-arrow-left mr-1.5"></i>Kembali ke Materi
+                </button>
+                <button onclick="switchTab('latihan')" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm sm:text-base shadow-md transition flex items-center gap-2">
+                    <span>Mulai Latihan 15 Soal</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: LATIHAN SOAL INTERAKTIF (15 SOAL)                  -->
+        <!-- ========================================================= -->
+        <section id="tab-latihan" class="tab-content space-y-6">
+            <!-- Header & Progress Bar Latihan -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Bab 3 • Evaluasi Formatif</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-0.5">Latihan Soal Interaktif (15 Nomor)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">Terjawab:</span>
+                        <span id="quiz-progress-text" class="px-3 py-1 rounded-full bg-brand-100 text-brand-800 font-bold text-sm">0 / 15</span>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-brand-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Banner Hasil Skor (Muncul setelah Submit) -->
+            <div id="quiz-result-banner" class="hidden rounded-3xl bg-gradient-to-br from-emerald-700 to-teal-900 text-white p-6 sm:p-8 shadow-lg space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider">Hasil Evaluasi Latihan</span>
+                        <h3 id="quiz-predicate" class="font-display text-2xl sm:text-3xl font-extrabold">Luar Biasa!</h3>
+                        <p id="quiz-feedback-msg" class="text-emerald-100 text-sm sm:text-base max-w-xl">
+                            Kamu telah menyelesaikan seluruh 15 soal latihan. Periksa pembahasan di bawah setiap nomor soal untuk memperdalam pemahamanmu.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4 bg-white/15 backdrop-blur-sm p-5 rounded-2xl border border-white/20 self-start md:self-auto">
+                        <div class="text-center">
+                            <span class="text-xs uppercase tracking-wider text-emerald-200 block">Skor Akhir</span>
+                            <span id="quiz-final-score" class="font-display text-4xl sm:text-5xl font-extrabold text-amber-300">0</span>
+                        </div>
+                        <div class="h-12 w-px bg-white/25"></div>
+                        <div class="text-xs sm:text-sm space-y-1">
+                            <div><i class="fa-solid fa-check-circle text-emerald-300 mr-1"></i>Benar: <strong id="quiz-correct-count">0</strong></div>
+                            <div><i class="fa-solid fa-times-circle text-rose-300 mr-1"></i>Salah: <strong id="quiz-wrong-count">0</strong></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-3 border-t border-white/20 flex flex-wrap gap-3">
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i>Ulangi Latihan
+                    </button>
+                    <button onclick="switchTab('refleksi')" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow transition">
+                        <i class="fa-solid fa-clipboard-check mr-1.5"></i>Lanjut ke Refleksi Akhir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layout Utama Kuis: Sidebar Navigasi Nomor + Area Soal Aktif -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Panel Navigasi Nomor 1 - 15 -->
+                <div class="lg:col-span-4 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-slate-900 text-base">Navigasi Nomor Soal</h3>
+                        <span class="text-xs text-slate-500">Klik nomor</span>
+                    </div>
+
+                    <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2">
+                        <!-- Tombol 1-15 di-generate via JS -->
+                    </div>
+
+                    <!-- Legenda Warna -->
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs text-slate-600">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-300 inline-block"></span> Belum dijawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-600 inline-block"></span> Sudah dijawab</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Benar (Selesai)</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Salah (Selesai)</div>
+                    </div>
+
+                    <button id="btn-submit-quiz" onclick="attemptSubmitQuiz()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kumpulkan & Lihat Skor</span>
+                    </button>
+
+                    <!-- Pesan Peringatan Inline (Pengganti alert/confirm) -->
+                    <div id="quiz-submit-warning" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-2.5">
+                        <p id="quiz-submit-warning-text" class="font-medium"></p>
+                        <div class="flex gap-2">
+                            <button onclick="finalizeQuiz()" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700">Tetap Kumpulkan</button>
+                            <button onclick="hideSubmitWarning()" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-semibold">Batal</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Kartu Soal Aktif -->
+                <div class="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-2.5">
+                            <span id="q-number-badge" class="px-3.5 py-1 rounded-xl bg-brand-600 text-white font-display font-bold text-sm">Soal 1</span>
+                            <span id="q-topic-badge" class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 font-medium text-xs">Topik</span>
+                        </div>
+                        <span id="q-status-label" class="text-xs font-semibold text-slate-400">Belum dijawab</span>
+                    </div>
+
+                    <!-- Teks Pertanyaan -->
+                    <div id="q-text" class="text-slate-900 text-base sm:text-lg leading-relaxed font-medium">
+                        Memuat soal...
+                    </div>
+
+                    <!-- Pilihan Jawaban A - E -->
+                    <div id="q-options" class="space-y-3">
+                        <!-- Pilihan di-render via JS -->
+                    </div>
+
+                    <!-- Kotak Pembahasan (Muncul setelah kuis di-submit) -->
+                    <div id="q-explanation-box" class="hidden p-5 rounded-2xl bg-indigo-50/80 border border-indigo-200 space-y-2">
+                        <div class="flex items-center gap-2 font-bold text-indigo-950 text-sm">
+                            <i class="fa-solid fa-key text-brand-600"></i>
+                            <span>Kunci Jawaban & Pembahasan:</span>
+                        </div>
+                        <div id="q-explanation-text" class="text-sm text-slate-700 leading-relaxed"></div>
+                    </div>
+
+                    <!-- Tombol Sebelumnya / Selanjutnya -->
+                    <div class="pt-4 border-t border-slate-100 flex justify-between items-center">
+                        <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-semibold text-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                        </button>
+                        <button id="btn-next-q" onclick="navigateQuestion(1)" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 text-white font-semibold text-sm transition flex items-center gap-1.5">
+                            Selanjutnya <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: REFLEKSI AKHIR PEMBELAJARAN                        -->
+        <!-- ========================================================= -->
+        <section id="tab-refleksi" class="tab-content space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Bab 4 • Metakognisi & Evaluasi Diri</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Refleksi Akhir Pembelajaran</h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-2">
+                    Luangkan waktu sejenak untuk menilai pemahamanmu sendiri dan menuliskan kesimpulan belajar hari ini. Hasil refleksi dapat disalin atau dicetak sebagai bukti belajar.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Form Refleksi Murid -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <!-- Identitas Singkat -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="ref-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nama Lengkap Siswa</label>
+                            <input type="text" id="ref-name" oninput="updateReflectionSummary()" placeholder="Contoh: Raka Pratama" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label for="ref-class" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kelas</label>
+                            <input type="text" id="ref-class" oninput="updateReflectionSummary()" placeholder="Contoh: XII IPA 2 / XI-4" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <!-- 1. Checklist Pemahaman Mandiri -->
+                    <div class="space-y-3">
+                        <h3 class="font-display font-bold text-slate-900 text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">1</span>
+                            <span>Cek Pemahaman Tujuan Pembelajaran (Centang yang sudah dikuasai)</span>
+                        </h3>
+                        <div class="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" class="ref-check mt-1 w-4 h-4 accent-brand-600 rounded" value="Menghitung nilai faktorial dan kombinasi C(n, r)" onchange="updateReflectionSummary()">
+                                <span class="text-sm text-slate-700">Saya dapat menghitung nilai faktorial dan kombinasi $C(n, r)$ dengan tepat.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" class="ref-check mt-1 w-4 h-4 accent-brand-600 rounded" value="Membedakan soal Permutasi (urutan penting) dan Kombinasi (urutan bebas)" onchange="updateReflectionSummary()">
+                                <span class="text-sm text-slate-700">Saya dapat membedakan kapan soal cerita diselesaikan dengan Permutasi atau Kombinasi.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" class="ref-check mt-1 w-4 h-4 accent-brand-600 rounded" value="Menentukan peluang kejadian, komplemen, dan frekuensi harapan" onchange="updateReflectionSummary()">
+                                <span class="text-sm text-slate-700">Saya dapat menentukan ruang sampel, peluang kejadian tunggal, komplemen, dan frekuensi harapan.</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer">
+                                <input type="checkbox" class="ref-check mt-1 w-4 h-4 accent-brand-600 rounded" value="Menyelesaikan peluang kejadian majemuk dan peluang menggunakan kombinasi" onchange="updateReflectionSummary()">
+                                <span class="text-sm text-slate-700">Saya dapat menyelesaikan soal peluang kejadian majemuk dan pengambilan acak menggunakan kombinasi.</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 2. Pertanyaan Reflektif Terbuka -->
+                    <div class="space-y-4">
+                        <h3 class="font-display font-bold text-slate-900 text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-bold">2</span>
+                            <span>Pertanyaan Reflektif</span>
+                        </h3>
+
+                        <div>
+                            <label for="ref-q1" class="block text-sm font-semibold text-slate-800 mb-1">
+                                a. Menurut bahasamu sendiri, bagaimana cara paling mudah membedakan soal Kombinasi dan Permutasi?
+                            </label>
+                            <textarea id="ref-q1" rows="3" oninput="updateReflectionSummary()" placeholder="Tuliskan penjelasan singkatmu di sini..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="ref-q2" class="block text-sm font-semibold text-slate-800 mb-1">
+                                b. Bagian materi mana yang paling menarik atau mudah dipahami, dan bagian mana yang masih perlu kamu latih lagi?
+                            </label>
+                            <textarea id="ref-q2" rows="3" oninput="updateReflectionSummary()" placeholder="Tuliskan pengalaman belajarmu di sini..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="ref-q3" class="block text-sm font-semibold text-slate-800 mb-1">
+                                c. Apa rencana belajarmu selanjutnya untuk menguasai materi Peluang?
+                            </label>
+                            <textarea id="ref-q3" rows="2" oninput="updateReflectionSummary()" placeholder="Contoh: Berlatih lebih banyak soal peluang kejadian bersyarat..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-100 outline-none text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kartu Ringkasan Bukti Belajar (Live Preview + Salin / Cetak) -->
+                <div class="lg:col-span-5 bg-gradient-to-b from-slate-900 to-brand-950 text-white rounded-3xl p-6 sm:p-7 shadow-xl space-y-5 lg:sticky lg:top-20">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Kartu Laporan Siswa</span>
+                            <h3 class="font-display text-lg font-bold">Ringkasan Hasil Belajar</h3>
+                        </div>
+                        <i class="fa-solid fa-award text-2xl text-amber-300"></i>
+                    </div>
+
+                    <div id="reflection-summary-box" class="bg-white/10 rounded-2xl p-4 text-xs sm:text-sm space-y-2.5 text-indigo-100 border border-white/10 font-mono leading-relaxed max-h-[380px] overflow-y-auto">
+                        <!-- Diisi otomatis via JS -->
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 no-print">
+                        <button onclick="copyReflectionReport()" class="py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs sm:text-sm shadow transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Salin Laporan</span>
+                        </button>
+                        <button onclick="window.print()" class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs sm:text-sm border border-white/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak / PDF</span>
+                        </button>
+                    </div>
+
+                    <!-- Notifikasi Salin Berhasil -->
+                    <div id="copy-toast" class="hidden text-center text-xs bg-emerald-500/25 border border-emerald-400 text-emerald-200 py-2 px-3 rounded-xl">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Ringkasan hasil belajar berhasil disalin ke clipboard!
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-slate-500">
+            <p>Media Pembelajaran Interaktif Matematika SMA • Materi Peluang & Kombinasi</p>
+            <p class="flex items-center gap-1.5">
+                <i class="fa-solid fa-square-root-variable text-brand-600"></i>
+                <span>Dirancang untuk eksplorasi mandiri & pemahaman konsep</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: LOGIKA INTERAKTIF, DATA SOAL & RENDERING      -->
+    <!-- ========================================================= -->
+    <script>
+        // ---------------------------------------------------------
+        // 1. RENDERING RUMUS MATEMATIKA (KATEX)
+        // ---------------------------------------------------------
+        function renderMath() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 2. NAVIGASI TAB & MENU MOBILE
+        // ---------------------------------------------------------
+        const tabs = ['beranda', 'materi', 'contoh', 'latihan', 'refleksi'];
+
+        function switchTab(tabId) {
+            tabs.forEach(t => {
+                const section = document.getElementById(`tab-${t}`);
+                const navBtn = document.getElementById(`nav-${t}`);
+                const mnavBtn = document.getElementById(`mnav-${t}`);
+
+                if (t === tabId) {
+                    section.classList.add('active');
+                    if (navBtn) {
+                        navBtn.classList.add('bg-white', 'text-brand-700', 'shadow-sm', 'font-semibold');
+                        navBtn.classList.remove('text-slate-600', 'font-medium');
+                    }
+                    if (mnavBtn) {
+                        mnavBtn.classList.add('bg-brand-50', 'text-brand-700', 'font-semibold');
+                        mnavBtn.classList.remove('text-slate-700', 'font-medium');
+                    }
+                } else {
+                    section.classList.remove('active');
+                    if (navBtn) {
+                        navBtn.classList.remove('bg-white', 'text-brand-700', 'shadow-sm', 'font-semibold');
+                        navBtn.classList.add('text-slate-600', 'font-medium');
+                    }
+                    if (mnavBtn) {
+                        mnavBtn.classList.remove('bg-brand-50', 'text-brand-700', 'font-semibold');
+                        mnavBtn.classList.add('text-slate-700', 'font-medium');
+                    }
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderMath();
+            if (tabId === 'refleksi') updateReflectionSummary();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-nav');
+            menu.classList.toggle('hidden');
+        }
+
+        // ---------------------------------------------------------
+        // 3. SIMULASI 1: KALKULATOR PERMUTASI VS KOMBINASI
+        // ---------------------------------------------------------
+        function factorial(num) {
+            if (num <= 1) return 1;
+            let res = 1;
+            for (let i = 2; i <= num; i++) res *= i;
+            return res;
+        }
+
+        function syncCalcInput(type, val) {
+            let n = parseInt(document.getElementById('input-n').value) || 1;
+            let r = parseInt(document.getElementById('input-r').value) || 0;
+            const warnEl = document.getElementById('calc-warning');
+
+            if (type === 'n') {
+                n = Math.min(15, Math.max(1, parseInt(val) || 1));
+            } else {
+                r = Math.min(15, Math.max(0, parseInt(val) || 0));
+            }
+
+            if (r > n) {
+                r = n;
+                warnEl.classList.remove('hidden');
+            } else {
+                warnEl.classList.add('hidden');
+            }
+
+            document.getElementById('input-n').value = n;
+            document.getElementById('range-n').value = n;
+            document.getElementById('range-r').max = n;
+            document.getElementById('input-r').value = r;
+            document.getElementById('range-r').value = r;
+
+            const nFact = factorial(n);
+            const rFact = factorial(r);
+            const nrFact = factorial(n - r);
+
+            const perm = nFact / nrFact;
+            const comb = nFact / (rFact * nrFact);
+
+            document.getElementById('calc-perm-formula').textContent = `P(${n}, ${r}) = ${n}! / (${n} - ${r})! = ${n}! / ${n - r}!`;
+            document.getElementById('calc-perm-result').textContent = perm.toLocaleString('id-ID');
+
+            document.getElementById('calc-comb-formula').textContent = `C(${n}, ${r}) = ${n}! / (${r}! × ${n - r}!)`;
+            document.getElementById('calc-comb-result').textContent = comb.toLocaleString('id-ID');
+        }
+
+        // ---------------------------------------------------------
+        // 4. SIMULASI 2: PENGAMBILAN BOLA ACAK
+        // ---------------------------------------------------------
+        let simStats = { total: 0, red: 0, blue: 0, yellow: 0 };
+        const ballPool = ['red', 'red', 'red', 'red', 'blue', 'blue', 'blue', 'yellow', 'yellow', 'yellow'];
+
+        function drawBalls(times) {
+            let lastDrawn = null;
+            for (let i = 0; i < times; i++) {
+                const pick = ballPool[Math.floor(Math.random() * ballPool.length)];
+                simStats[pick]++;
+                simStats.total++;
+                lastDrawn = pick;
+            }
+
+            const badge = document.getElementById('sim-last-ball');
+            if (lastDrawn === 'red') {
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-rose-100 text-rose-800 border border-rose-300 font-bold text-sm';
+                badge.innerHTML = '<span class="w-3 h-3 rounded-full bg-rose-500"></span> Bola Merah';
+            } else if (lastDrawn === 'blue') {
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100 text-blue-800 border border-blue-300 font-bold text-sm';
+                badge.innerHTML = '<span class="w-3 h-3 rounded-full bg-blue-500"></span> Bola Biru';
+            } else {
+                badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold text-sm';
+                badge.innerHTML = '<span class="w-3 h-3 rounded-full bg-amber-400"></span> Bola Kuning';
+            }
+
+            updateBallSimUI();
+        }
+
+        function resetBallSim() {
+            simStats = { total: 0, red: 0, blue: 0, yellow: 0 };
+            const badge = document.getElementById('sim-last-ball');
+            badge.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-200 text-slate-700 font-bold text-sm';
+            badge.textContent = 'Belum ada pengambilan';
+            updateBallSimUI();
+        }
+
+        function updateBallSimUI() {
+            const t = simStats.total;
+            document.getElementById('sim-total-trials').textContent = t;
+
+            ['red', 'blue', 'yellow'].forEach(color => {
+                const count = simStats[color];
+                const emp = t > 0 ? (count / t) : 0;
+                document.getElementById(`sim-count-${color}`).textContent = count;
+                document.getElementById(`sim-emp-${color}`).textContent = `${emp.toFixed(2)} (${(emp * 100).toFixed(1)}%)`;
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 5. DATA & RENDERING CONTOH SOAL (6 SOAL BERAGAM)
+        // ---------------------------------------------------------
+        const exampleProblems = [
+            {
+                id: 1,
+                category: 'Menentukan Nilai Kombinasi',
+                badgeColor: 'bg-brand-100 text-brand-800',
+                question: 'Dalam suatu pelatnas bulu tangkis terdapat 8 atlet putra dan 6 atlet putri. Berapa banyak pasangan ganda campuran (1 putra dan 1 putri) yang dapat dibentuk?',
+                steps: [
+                    '<strong>Analisis:</strong> Memilih 1 atlet putra dari 8 atlet tidak memperhatikan urutan, begitu pula memilih 1 atlet putri dari 6 atlet. Karena keduanya dipasangkan bersama (kata hubung <em>dan</em>), gunakan aturan perkalian.',
+                    'Banyak cara memilih 1 putra dari 8 putra: $C(8, 1) = \\frac{8!}{1!(8-1)!} = 8$ cara.',
+                    'Banyak cara memilih 1 putri dari 6 putri: $C(6, 1) = \\frac{6!}{1!(6-1)!} = 6$ cara.',
+                    '<strong>Total pasangan ganda campuran:</strong> $8 \\times 6 = 48$ pasangan.'
+                ]
+            },
+            {
+                id: 2,
+                category: 'Membedakan Permutasi vs Kombinasi',
+                badgeColor: 'bg-amber-100 text-amber-800',
+                question: 'Dari 10 siswa pengurus OSIS akan dipilih: (a) 3 orang sebagai Ketua, Sekretaris, dan Bendahara; serta (b) 3 orang sebagai tim panitia lomba tanpa pembagian jabatan. Tentukan banyak cara untuk masing-masing kondisi!',
+                steps: [
+                    '<strong>Kondisi (a) — Permutasi:</strong> Jabatan Ketua, Sekretaris, dan Bendahara memiliki kedudukan berbeda (urutan diperhatikan).<br>$$P(10, 3) = \\frac{10!}{(10-3)!} = \\frac{10!}{7!} = 10 \\times 9 \\times 8 = 720 \\text{ cara.}$$',
+                    '<strong>Kondisi (b) — Kombinasi:</strong> Ketiga siswa menjadi panitia yang setara tanpa jabatan khusus (urutan tidak diperhatikan).<br>$$C(10, 3) = \\frac{10!}{3!(10-3)!} = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120 \\text{ cara.}$$',
+                    '<strong>Kesimpulan:</strong> Terlihat jelas bahwa kasus (a) menghasilkan 720 susunan, sedangkan kasus (b) menghasilkan 120 pilihan.'
+                ]
+            },
+            {
+                id: 3,
+                category: 'Kombinasi dengan Syarat Tertentu',
+                badgeColor: 'bg-indigo-100 text-indigo-800',
+                question: 'Seorang siswa diminta mengerjakan 7 dari 10 soal ujian yang tersedia. Jika soal nomor 1 sampai 3 wajib dikerjakan, berapa banyak pilihan soal yang dapat diambil siswa tersebut?',
+                steps: [
+                    '<strong>Analisis:</strong> Total soal = 10, harus dikerjakan = 7.',
+                    'Karena nomor 1, 2, dan 3 <strong>wajib dikerjakan</strong> (sudah pasti dipilih 3 soal), maka siswa hanya perlu memilih sisa $7 - 3 = 4$ soal lagi.',
+                    'Pilihan soal yang tersisa adalah nomor 4 sampai 10, yaitu $10 - 3 = 7$ soal.',
+                    'Karena urutan mengerjakan tidak dipersoalkan, gunakan kombinasi:<br>$$C(7, 4) = \\frac{7!}{4! \\times 3!} = \\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35 \\text{ pilihan.}$$'
+                ]
+            },
+            {
+                id: 4,
+                category: 'Peluang Dasar & Frekuensi Harapan',
+                badgeColor: 'bg-emerald-100 text-emerald-800',
+                question: 'Dua buah dadu homogen dilempar undi bersama-sama sebanyak 180 kali. Tentukan frekuensi harapan munculnya mata dadu berjumlah 8!',
+                steps: [
+                    '<strong>Menentukan Ruang Sampel $n(S)$:</strong> Dua dadu memiliki $n(S) = 6 \\times 6 = 36$ titik sampel.',
+                    '<strong>Menentukan Kejadian $A$ (jumlah mata dadu = 8):</strong><br>$A = \\{(2,6), (3,5), (4,4), (5,3), (6,2)\\} \\rightarrow n(A) = 5$.',
+                    '<strong>Menghitung Peluang $P(A)$:</strong> $P(A) = \\frac{n(A)}{n(S)} = \\frac{5}{36}$.',
+                    '<strong>Menghitung Frekuensi Harapan ($N = 180$):</strong><br>$$F_h(A) = N \\times P(A) = 180 \\times \\frac{5}{36} = 25 \\text{ kali.}$$'
+                ]
+            },
+            {
+                id: 5,
+                category: 'Peluang Menggunakan Kombinasi',
+                badgeColor: 'bg-purple-100 text-purple-800',
+                question: 'Sebuah kotak berisi 6 kelereng hijau dan 4 kelereng putih. Jika diambil 3 kelereng sekaligus secara acak, tentukan peluang terambilnya 2 kelereng hijau dan 1 kelereng putih!',
+                steps: [
+                    '<strong>Menentukan $n(S)$:</strong> Mengambil 3 kelereng sekaligus dari total $6 + 4 = 10$ kelereng:<br>$$n(S) = C(10, 3) = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120$$',
+                    '<strong>Menentukan $n(A)$:</strong> Mengambil 2 hijau dari 6 hijau DAN 1 putih dari 4 putih:<br>$$n(A) = C(6, 2) \\times C(4, 1) = \\left(\\frac{6 \\times 5}{2 \\times 1}\\right) \\times 4 = 15 \\times 4 = 60$$',
+                    '<strong>Menentukan Peluang $P(A)$:</strong><br>$$P(A) = \\frac{n(A)}{n(S)} = \\frac{60}{120} = \\frac{1}{2}$$'
+                ]
+            },
+            {
+                id: 6,
+                category: 'Peluang Kejadian Majemuk (Komplemen & Bersyarat)',
+                badgeColor: 'bg-rose-100 text-rose-800',
+                question: 'Peluang Rina lulus ujian teori adalah $0,85$ dan peluang Rina lulus ujian praktik adalah $0,80$. Jika kedua ujian saling bebas, tentukan peluang Rina <strong>gagal</strong> pada kedua ujian tersebut!',
+                steps: [
+                    '<strong>Diketahui:</strong> $P(T) = 0,85$ dan $P(P) = 0,80$.',
+                    '<strong>Mencari Peluang Komplemen (Gagal):</strong><br>Peluang gagal teori: $P(T^c) = 1 - 0,85 = 0,15$.<br>Peluang gagal praktik: $P(P^c) = 1 - 0,80 = 0,20$.',
+                    '<strong>Karena kedua kejadian saling bebas:</strong><br>$$P(T^c \\cap P^c) = P(T^c) \\times P(P^c) = 0,15 \\times 0,20 = 0,03$$',
+                    'Jadi, peluang Rina gagal pada kedua ujian adalah $0,03$ (atau $3\\%$).'
+                ]
+            }
+        ];
+
+        function renderExamples() {
+            const container = document.getElementById('examples-container');
+            container.innerHTML = exampleProblems.map(ex => `
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-display font-bold text-slate-900 text-base sm:text-lg">Contoh Soal ${ex.id}</span>
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full ${ex.badgeColor}">${ex.category}</span>
+                    </div>
+                    <p class="text-slate-800 text-sm sm:text-base leading-relaxed">${ex.question}</p>
+                    <div>
+                        <button onclick="toggleExample(${ex.id})" id="btn-ex-${ex.id}" class="px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold text-xs sm:text-sm transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>Lihat Pembahasan Langkah demi Langkah</span>
+                        </button>
+                    </div>
+                    <div id="sol-ex-${ex.id}" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-sm text-slate-700">
+                        <div class="font-bold text-slate-900 border-b border-slate-200 pb-2 mb-2">Pembahasan:</div>
+                        ${ex.steps.map((step, idx) => `
+                            <div class="flex items-start gap-2.5">
+                                <span class="w-5 h-5 rounded-full bg-brand-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                <div class="leading-relaxed">${step}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleExample(id) {
+            const sol = document.getElementById(`sol-ex-${id}`);
+            const btn = document.getElementById(`btn-ex-${id}`);
+            const isHidden = sol.classList.contains('hidden');
+
+            if (isHidden) {
+                sol.classList.remove('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i><span>Sembunyikan Pembahasan</span>';
+                renderMath();
+            } else {
+                sol.classList.add('hidden');
+                btn.innerHTML = '<i class="fa-solid fa-eye"></i><span>Lihat Pembahasan Langkah demi Langkah</span>';
+            }
+        }
+
+        // ---------------------------------------------------------
+        // 6. BANK 15 SOAL LATIHAN INTERAKTIF & LOGIKA KUIS
+        // ---------------------------------------------------------
+        const quizQuestions = [
+            {
+                id: 1,
+                topic: 'Menghitung Kombinasi',
+                question: 'Nilai dari $\\frac{C(9, 7)}{C(6, 2)}$ adalah ...',
+                options: ['$\\frac{12}{5}$', '$\\frac{18}{5}$', '$\\frac{6}{5}$', '$\\frac{24}{5}$', '$3$'],
+                answer: 0,
+                explanation: 'Gunakan sifat simetri $C(9, 7) = C(9, 2) = \\frac{9 \\times 8}{2 \\times 1} = 36$. Kemudian $C(6, 2) = \\frac{6 \\times 5}{2 \\times 1} = 15$. Jadi, $\\frac{36}{15} = \\frac{12}{5}$.'
+            },
+            {
+                id: 2,
+                topic: 'Membedakan Permutasi vs Kombinasi',
+                question: 'Perhatikan empat kejadian berikut:<br>(1) Memilih 3 siswa untuk menjadi Ketua, Sekretaris, dan Bendahara kelas.<br>(2) Memilih 4 siswa untuk menjadi anggota tim cerdas cermat.<br>(3) Menyusun 4 buku berbeda secara berjajar di rak.<br>(4) Mengambil 3 bola sekaligus dari dalam kantong.<br>Kejadian yang diselesaikan menggunakan konsep <strong>Kombinasi</strong> ditunjukkan oleh nomor ...',
+                options: ['(1) dan (2)', '(1) dan (3)', '(2) dan (3)', '(2) dan (4)', '(3) dan (4)'],
+                answer: 3,
+                explanation: 'Kombinasi digunakan saat urutan tidak diperhatikan: (2) memilih anggota tim tanpa jabatan dan (4) mengambil bola sekaligus. Sementara (1) dan (3) memperhatikan urutan/posisi sehingga menggunakan Permutasi.'
+            },
+            {
+                id: 3,
+                topic: 'Kombinasi Kontekstual',
+                question: 'Dalam sebuah rapat yang dihadiri 9 orang, setiap peserta saling berjabat tangan satu sama lain tepat satu kali. Banyak jabat tangan yang terjadi seluruhnya adalah ...',
+                options: ['18', '36', '45', '72', '81'],
+                answer: 1,
+                explanation: 'Jabat tangan melibatkan 2 orang dan $A$ berjabat tangan dengan $B$ sama dengan $B$ berjabat tangan dengan $A$ (urutan tidak diperhatikan). Maka: $C(9, 2) = \\frac{9 \\times 8}{2 \\times 1} = 36$ jabat tangan.'
+            },
+            {
+                id: 4,
+                topic: 'Kombinasi dengan Syarat',
+                question: 'Dari 7 pria dan 5 wanita akan dibentuk panitia beranggotakan 4 orang yang terdiri atas 2 pria dan 2 wanita. Banyak susunan panitia yang dapat dibentuk adalah ...',
+                options: ['31', '105', '210', '420', '840'],
+                answer: 2,
+                explanation: 'Memilih 2 pria dari 7 pria DAN 2 wanita dari 5 wanita: $C(7, 2) \\times C(5, 2) = \\left(\\frac{7 \\times 6}{2}\\right) \\times \\left(\\frac{5 \\times 4}{2}\\right) = 21 \\times 10 = 210$ cara.'
+            },
+            {
+                id: 5,
+                topic: 'Kombinasi Geometri',
+                question: 'Terdapat 8 titik pada sebuah lingkaran dan tidak ada tiga titik yang segaris. Banyak segitiga berbeda yang dapat dibuat dengan titik-titik sudut dari titik tersebut adalah ...',
+                options: ['24', '28', '56', '112', '336'],
+                answer: 2,
+                explanation: 'Sebuah segitiga terbentuk dari 3 titik sudut tanpa memperhatikan urutan penyebutan titiknya. Jadi, $C(8, 3) = \\frac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$ segitiga.'
+            },
+            {
+                id: 6,
+                topic: 'Peluang Kejadian Tunggal',
+                question: 'Tiga keping uang logam homogen dilempar undi secara bersamaan satu kali. Peluang munculnya <strong>paling sedikit dua sisi Gambar</strong> adalah ...',
+                options: ['$\\frac{1}{8}$', '$\\frac{3}{8}$', '$\\frac{1}{2}$', '$\\frac{5}{8}$', '$\\frac{3}{4}$'],
+                answer: 2,
+                explanation: 'Ruang sampel 3 koin memiliki $n(S) = 2^3 = 8$. Kejadian paling sedikit 2 Gambar artinya 2 Gambar atau 3 Gambar: $A = \\{GGA, GAG, AGG, GGG\\} \\rightarrow n(A) = 4$. Maka $P(A) = \\frac{4}{8} = \\frac{1}{2}$.'
+            },
+            {
+                id: 7,
+                topic: 'Peluang Dua Dadu',
+                question: 'Pada pelemparan dua buah dadu bersisi enam secara bersamaan, peluang munculnya mata dadu berjumlah <strong>9 atau 11</strong> adalah ...',
+                options: ['$\\frac{1}{9}$', '$\\frac{1}{6}$', '$\\frac{5}{36}$', '$\\frac{7}{36}$', '$\\frac{2}{9}$'],
+                answer: 1,
+                explanation: '$n(S) = 36$. Jumlah 9: $\\{(3,6),(4,5),(5,4),(6,3)\\}$ (4 titik). Jumlah 11: $\\{(5,6),(6,5)\\}$ (2 titik). Karena saling lepas, $P(\\text{9 atau 11}) = \\frac{4 + 2}{36} = \\frac{6}{36} = \\frac{1}{6}$.'
+            },
+            {
+                id: 8,
+                topic: 'Komplemen Kejadian',
+                question: 'Peluang seorang atlet panahan mengenai sasaran tepat di tengah adalah $0,72$. Jika ia melakukan 1 kali tembakan, peluang tembakannya <strong>tidak</strong> mengenai sasaran tengah adalah ...',
+                options: ['0,18', '0,22', '0,28', '0,38', '0,72'],
+                answer: 2,
+                explanation: 'Gunakan rumus komplemen: $P(A^c) = 1 - P(A) = 1 - 0,72 = 0,28$.'
+            },
+            {
+                id: 9,
+                topic: 'Frekuensi Harapan',
+                question: 'Sebuah dadu bersisi enam dilempar undi sebanyak 240 kali. Frekuensi harapan munculnya mata dadu bilangan prima adalah ...',
+                options: ['40 kali', '80 kali', '120 kali', '160 kali', '180 kali'],
+                answer: 2,
+                explanation: 'Mata dadu prima pada dadu 1–6 adalah $\\{2, 3, 5\\}$, sehingga $P(\\text{prima}) = \\frac{3}{6} = \\frac{1}{2}$. Frekuensi harapan $F_h = 240 \\times \\frac{1}{2} = 120$ kali.'
+            },
+            {
+                id: 10,
+                topic: 'Peluang dengan Kombinasi',
+                question: 'Di dalam sebuah kantong terdapat 5 bola merah dan 4 bola biru. Jika diambil 2 bola sekaligus secara acak, peluang terambilnya <strong>kedua bola berwarna merah</strong> adalah ...',
+                options: ['$\\frac{5}{18}$', '$\\frac{5}{9}$', '$\\frac{10}{81}$', '$\\frac{25}{81}$', '$\\frac{1}{6}$'],
+                answer: 0,
+                explanation: 'Total bola = 9. $n(S) = C(9, 2) = \\frac{9 \\times 8}{2} = 36$. Terambil 2 merah dari 5 merah: $n(A) = C(5, 2) = \\frac{5 \\times 4}{2} = 10$. Maka $P(A) = \\frac{10}{36} = \\frac{5}{18}$.'
+            },
+            {
+                id: 11,
+                topic: 'Peluang dengan Kombinasi',
+                question: 'Dari satu set kartu bridge (52 kartu tanpa joker) diambil 2 kartu sekaligus secara acak. Peluang terambilnya <strong>1 kartu As dan 1 kartu King</strong> adalah ...',
+                options: ['$\\frac{4}{663}$', '$\\frac{8}{663}$', '$\\frac{16}{663}$', '$\\frac{1}{169}$', '$\\frac{2}{169}$'],
+                answer: 1,
+                explanation: 'Dalam 52 kartu terdapat 4 kartu As dan 4 kartu King. $n(S) = C(52, 2) = \\frac{52 \\times 51}{2} = 1326$. $n(A) = C(4, 1) \\times C(4, 1) = 4 \\times 4 = 16$. Jadi $P(A) = \\frac{16}{1326} = \\frac{8}{663}$.'
+            },
+            {
+                id: 12,
+                topic: 'Peluang Majemuk Tidak Saling Lepas',
+                question: 'Sebuah kartu diambil secara acak dari satu set kartu bridge (52 kartu). Peluang terambilnya kartu <strong>Hati (Heart) atau kartu As</strong> adalah ...',
+                options: ['$\\frac{17}{52}$', '$\\frac{4}{13}$', '$\\frac{15}{52}$', '$\\frac{1}{4}$', '$\\frac{19}{52}$'],
+                answer: 1,
+                explanation: 'Kartu Hati ada 13, kartu As ada 4, dan irisan keduanya (As Hati) ada 1. Maka $P(H \\cup A) = \\frac{13}{52} + \\frac{4}{52} - \\frac{1}{52} = \\frac{16}{52} = \\frac{4}{13}$.'
+            },
+            {
+                id: 13,
+                topic: 'Peluang Majemuk Saling Bebas',
+                question: 'Kotak A berisi 3 bola merah dan 2 bola putih. Kotak B berisi 4 bola merah dan 6 bola putih. Dari masing-masing kotak diambil 1 bola secara acak. Peluang terambilnya <strong>bola merah dari kotak A dan bola putih dari kotak B</strong> adalah ...',
+                options: ['$\\frac{6}{25}$', '$\\frac{9}{25}$', '$\\frac{12}{25}$', '$\\frac{3}{10}$', '$\\frac{7}{15}$'],
+                answer: 1,
+                explanation: 'Kejadian saling bebas: $P(M_A) = \\frac{3}{5}$ dan $P(P_B) = \\frac{6}{10} = \\frac{3}{5}$. Maka $P(M_A \\cap P_B) = \\frac{3}{5} \\times \\frac{3}{5} = \\frac{9}{25}$.'
+            },
+            {
+                id: 14,
+                topic: 'Peluang Bersyarat (Tanpa Pengembalian)',
+                question: 'Sebuah kotak berisi 6 bola kuning dan 4 bola hijau. Diambil 2 bola satu per satu <strong>tanpa pengembalian</strong>. Peluang bola pertama berwarna kuning dan bola kedua berwarna hijau adalah ...',
+                options: ['$\\frac{6}{25}$', '$\\frac{4}{15}$', '$\\frac{1}{3}$', '$\\frac{8}{15}$', '$\\frac{2}{5}$'],
+                answer: 1,
+                explanation: 'Pengambilan pertama (kuning): $P(K_1) = \\frac{6}{10}$. Karena tanpa pengembalian, tersisa 9 bola (5 kuning, 4 hijau). Pengambilan kedua (hijau): $P(H_2 \\mid K_1) = \\frac{4}{9}$. Jadi, $P = \\frac{6}{10} \\times \\frac{4}{9} = \\frac{24}{90} = \\frac{4}{15}$.'
+            },
+            {
+                id: 15,
+                topic: 'Peluang Kombinasi & Komplemen',
+                question: 'Dari 6 siswa putra dan 4 siswa putri akan dipilih 3 orang sebagai delegasi sekolah. Peluang terpilihnya <strong>paling sedikit 1 siswa putri</strong> dalam delegasi tersebut adalah ...',
+                options: ['$\\frac{1}{6}$', '$\\frac{1}{2}$', '$\\frac{2}{3}$', '$\\frac{5}{6}$', '$\\frac{11}{12}$'],
+                answer: 3,
+                explanation: 'Total siswa = 10, $n(S) = C(10, 3) = 120$. Gunakan komplemen yaitu <strong>tidak ada siswa putri sama sekali (semua 3 putra)</strong>: $n(A^c) = C(6, 3) = 20$, sehingga $P(A^c) = \\frac{20}{120} = \\frac{1}{6}$. Maka $P(\\text{min 1 putri}) = 1 - \\frac{1}{6} = \\frac{5}{6}$.'
+            }
+        ];
+
+        let currentQIndex = 0;
+        let userAnswers = new Array(quizQuestions.length).fill(null);
+        let quizSubmitted = false;
+
+        function initQuiz() {
+            renderNavGrid();
+            renderQuestion(0);
+            updateQuizProgress();
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById('quiz-nav-grid');
+            grid.innerHTML = quizQuestions.map((q, idx) => {
+                let btnStyle = 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200';
+                if (quizSubmitted) {
+                    if (userAnswers[idx] === q.answer) {
+                        btnStyle = 'bg-emerald-500 text-white border-emerald-600';
+                    } else {
+                        btnStyle = 'bg-rose-500 text-white border-rose-600';
+                    }
+                } else if (userAnswers[idx] !== null) {
+                    btnStyle = 'bg-brand-600 text-white border-brand-700';
+                }
+
+                const activeRing = idx === currentQIndex ? 'ring-2 ring-offset-2 ring-slate-900 scale-105' : '';
+                return `
+                    <button onclick="renderQuestion(${idx})" class="h-10 rounded-xl border font-bold text-xs transition-all ${btnStyle} ${activeRing}">
+                        ${q.id}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderQuestion(index) {
+            currentQIndex = index;
+            const q = quizQuestions[index];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            document.getElementById('q-number-badge').textContent = `Soal ${q.id} dari ${quizQuestions.length}`;
+            document.getElementById('q-topic-badge').textContent = q.topic;
+            document.getElementById('q-text').innerHTML = q.question;
+
+            const statusLabel = document.getElementById('q-status-label');
+            if (quizSubmitted) {
+                if (userAnswers[index] === q.answer) {
+                    statusLabel.innerHTML = '<span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Jawaban Benar</span>';
+                } else {
+                    statusLabel.innerHTML = '<span class="text-rose-600"><i class="fa-solid fa-circle-xmark mr-1"></i>Jawaban Kurang Tepat</span>';
+                }
+            } else {
+                statusLabel.textContent = userAnswers[index] !== null ? `Terpilih: ${letters[userAnswers[index]]}` : 'Belum dijawab';
+                statusLabel.className = userAnswers[index] !== null ? 'text-xs font-bold text-brand-600' : 'text-xs font-semibold text-slate-400';
+            }
+
+            const optionsEl = document.getElementById('q-options');
+            optionsEl.innerHTML = q.options.map((opt, optIdx) => {
+                const isSelected = userAnswers[index] === optIdx;
+                let cardClass = 'border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 bg-white';
+                let circleClass = 'bg-slate-100 text-slate-700';
+                let iconHtml = '';
+
+                if (quizSubmitted) {
+                    if (optIdx === q.answer) {
+                        cardClass = 'border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold';
+                        circleClass = 'bg-emerald-600 text-white';
+                        iconHtml = '<i class="fa-solid fa-check text-emerald-600 ml-auto"></i>';
+                    } else if (isSelected && optIdx !== q.answer) {
+                        cardClass = 'border-rose-500 bg-rose-50/90 text-rose-950';
+                        circleClass = 'bg-rose-600 text-white';
+                        iconHtml = '<i class="fa-solid fa-xmark text-rose-600 ml-auto"></i>';
+                    } else {
+                        cardClass = 'border-slate-200 bg-slate-50/60 opacity-75';
+                    }
+                } else if (isSelected) {
+                    cardClass = 'border-brand-600 bg-brand-50/80 ring-1 ring-brand-600 font-semibold';
+                    circleClass = 'bg-brand-600 text-white';
+                }
+
+                return `
+                    <button onclick="selectOption(${optIdx})" ${quizSubmitted ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${cardClass}">
+                        <span class="w-8 h-8 rounded-lg font-display font-bold text-sm flex items-center justify-center shrink-0 transition-colors ${circleClass}">
+                            ${letters[optIdx]}
+                        </span>
+                        <span class="text-sm sm:text-base">${opt}</span>
+                        ${iconHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // Tampilkan pembahasan jika sudah submit
+            const expBox = document.getElementById('q-explanation-box');
+            if (quizSubmitted) {
+                expBox.classList.remove('hidden');
+                document.getElementById('q-explanation-text').innerHTML = `<strong>Kunci: ${letters[q.answer]}.</strong> ${q.explanation}`;
+            } else {
+                expBox.classList.add('hidden');
+            }
+
+            // Atur tombol Prev/Next
+            document.getElementById('btn-prev-q').disabled = index === 0;
+            document.getElementById('btn-next-q').disabled = index === quizQuestions.length - 1;
+
+            renderNavGrid();
+            renderMath();
+        }
+
+        function selectOption(optIdx) {
+            if (quizSubmitted) return;
+            userAnswers[currentQIndex] = optIdx;
+            updateQuizProgress();
+            renderQuestion(currentQIndex);
+        }
+
+        function navigateQuestion(step) {
+            const nextIdx = currentQIndex + step;
+            if (nextIdx >= 0 && nextIdx < quizQuestions.length) {
+                renderQuestion(nextIdx);
+            }
+        }
+
+        function updateQuizProgress() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const total = quizQuestions.length;
+            const pct = Math.round((answeredCount / total) * 100);
+
+            document.getElementById('quiz-progress-text').textContent = `${answeredCount} / ${total}`;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+            document.getElementById('badge-quiz-status').textContent = `${answeredCount}/${total}`;
+            document.getElementById('mbadge-quiz-status').textContent = `${answeredCount}/${total}`;
+        }
+
+        function attemptSubmitQuiz() {
+            if (quizSubmitted) return;
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const warnBox = document.getElementById('quiz-submit-warning');
+                document.getElementById('quiz-submit-warning-text').textContent =
+                    `Masih ada ${unanswered} soal yang belum kamu jawab. Yakin ingin mengumpulkan sekarang?`;
+                warnBox.classList.remove('hidden');
+            } else {
+                finalizeQuiz();
+            }
+        }
+
+        function hideSubmitWarning() {
+            document.getElementById('quiz-submit-warning').classList.add('hidden');
+        }
+
+        function finalizeQuiz() {
+            quizSubmitted = true;
+            hideSubmitWarning();
+
+            let correct = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userAnswers[idx] === q.answer) correct++;
+            });
+
+            const wrong = quizQuestions.length - correct;
+            const score = Math.round((correct / quizQuestions.length) * 100);
+
+            document.getElementById('quiz-final-score').textContent = score;
+            document.getElementById('quiz-correct-count').textContent = `${correct} dari 15`;
+            document.getElementById('quiz-wrong-count').textContent = wrong;
+
+            const predEl = document.getElementById('quiz-predicate');
+            const msgEl = document.getElementById('quiz-feedback-msg');
+            if (score >= 85) {
+                predEl.textContent = 'Sangat Memuaskan! (Sangat Kompeten)';
+                msgEl.textContent = 'Pemahamanmu tentang kombinasi, permutasi, dan peluang sangat baik. Lanjutkan ke tab Refleksi Akhir untuk mencatat kesimpulanmu.';
+            } else if (score >= 70) {
+                predEl.textContent = 'Bagus! (Kompeten)';
+                msgEl.textContent = 'Kamu sudah menguasai sebagian besar konsep. Cermati kembali pembahasan pada nomor yang masih keliru untuk menyempurnakan pemahamanmu.';
+            } else {
+                predEl.textContent = 'Terus Berlatih! (Perlu Penguatan)';
+                msgEl.textContent = 'Jangan berkecil hati! Baca pembahasan lengkap pada setiap nomor soal, tinjau ulang ringkasan materi, lalu coba ulangi latihan.';
+            }
+
+            document.getElementById('quiz-result-banner').classList.remove('hidden');
+            const submitBtn = document.getElementById('btn-submit-quiz');
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            submitBtn.innerHTML = '<i class="fa-solid fa-check-double"></i><span>Latihan Telah Dikumpulkan</span>';
+
+            renderQuestion(0);
+            updateReflectionSummary();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            quizSubmitted = false;
+            userAnswers = new Array(quizQuestions.length).fill(null);
+            document.getElementById('quiz-result-banner').classList.add('hidden');
+            hideSubmitWarning();
+
+            const submitBtn = document.getElementById('btn-submit-quiz');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            submitBtn.innerHTML = '<i class="fa-solid fa-paper-plane"></i><span>Kumpulkan & Lihat Skor</span>';
+
+            updateQuizProgress();
+            renderQuestion(0);
+            updateReflectionSummary();
+        }
+
+        // ---------------------------------------------------------
+        // 7. REFLEKSI AKHIR & EKSPOR RINGKASAN HASIL BELAJAR
+        // ---------------------------------------------------------
+        function getReflectionText() {
+            const name = document.getElementById('ref-name').value.trim() || '(Belum diisi)';
+            const cls = document.getElementById('ref-class').value.trim() || '(Belum diisi)';
+
+            const checkedItems = Array.from(document.querySelectorAll('.ref-check:checked')).map(cb => `  [✓] ${cb.value}`);
+            const checklistStr = checkedItems.length > 0 ? checkedItems.join('\n') : '  (Belum ada indikator yang dicentang)';
+
+            const q1 = document.getElementById('ref-q1').value.trim() || '-';
+            const q2 = document.getElementById('ref-q2').value.trim() || '-';
+            const q3 = document.getElementById('ref-q3').value.trim() || '-';
+
+            let scoreLine = 'Belum dikumpulkan';
+            if (quizSubmitted) {
+                const correct = quizQuestions.filter((q, i) => userAnswers[i] === q.answer).length;
+                const score = Math.round((correct / quizQuestions.length) * 100);
+                scoreLine = `${score} / 100 (Benar ${correct} dari 15 soal)`;
+            } else {
+                const answered = userAnswers.filter(a => a !== null).length;
+                scoreLine = `Sedang dikerjakan (${answered}/15 soal terjawab)`;
+            }
+
+            return [
+                '=== LAPORAN HASIL BELAJAR & REFLEKSI ===',
+                'Materi : Matematika SMA - Peluang & Kombinasi',
+                `Nama   : ${name}`,
+                `Kelas  : ${cls}`,
+                `Skor Latihan 15 Soal : ${scoreLine}`,
+                '',
+                '1. CAPAIAN PEMAHAMAN MANDIRI:',
+                checklistStr,
+                '',
+                '2. CATATAN REFLEKSI SISWA:',
+                `- Cara membedakan Kombinasi & Permutasi: ${q1}`,
+                `- Materi mudah/menantang: ${q2}`,
+                `- Rencana belajar berikutnya: ${q3}`,
+                '=========================================='
+            ].join('\n');
+        }
+
+        function updateReflectionSummary() {
+            const box = document.getElementById('reflection-summary-box');
+            const text = getReflectionText();
+            box.innerHTML = text.replace(/\n/g, '<br>');
+        }
+
+        function copyReflectionReport() {
+            const text = getReflectionText();
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                const toast = document.getElementById('copy-toast');
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 3500);
+            } catch (err) {
+                console.error('Gagal menyalin teks', err);
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // ---------------------------------------------------------
+        // INISIALISASI SAAT HALAMAN SELESAI DIMUAT
+        // ---------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            syncCalcInput('n', 5);
+            renderExamples();
+            initQuiz();
+            updateReflectionSummary();
+            renderMath();
+        });
+    </script>
+</body>
+</html>
+```
